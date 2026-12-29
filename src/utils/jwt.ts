@@ -13,6 +13,17 @@ const createToken = (payload : JwtPayload, secret: string, expiresIn : SignOptio
     return token
 }
 
+const verifyToken = (token : string, secret: string) => {
+    try {
+        const verifiedToken = jwt.verify(token, secret);
+        return verifiedToken
+    } catch (error: any) {
+        console.log("Token verification failed:", error)
+        throw new Error("Invalid Token")
+
+    }
+}
 export const jwtUtils = {
- createToken
+ createToken,
+ verifyToken
 }

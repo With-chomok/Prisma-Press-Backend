@@ -3,8 +3,7 @@ import httpStatus from "http-status";
 import { userService } from "./user.service";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResopnse } from "../../utils/sendResponse";
-import jwt from "jsonwebtoken"
-import config from "../../config";
+
 
 
 const registerUser = catchAsync(async (req: Request, res: Response) => {
@@ -32,15 +31,26 @@ const registerUser = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
-const getMyProfile =  catchAsync(async ( req: Request, res: Response, next: NextFunction) => {
-    const {accessToken} = req.cookies;
-    const verifiedToken = jwt.verify(accessToken, config.jwt_access_secret);
-    console.log(verifiedToken);
+const getMyProfile = catchAsync(
+    async (req: Request, res: Response, next: NextFunction) => {
+        // const { accessToken } = req.cookies;
+        console.log(req.user, "user Request from user controller");
+        // const verifiedToken = jwtUtils.verifyToken(accessToken, config.jwt_access_secret)
+        // if (typeof verifiedToken === "string") {
+        //     throw new Error(verifiedToken);
+        // }
+        const profile = await userService.getMyProfileFromDB(req.user?.id as string);
 
-})
-
+        sendResopnse(res, {
+            success: true,
+            statusCode: httpStatus.OK,
+            message: "profile from database",
+            data: profile
+        });
+    },
+);
 
 export const userController = {
     registerUser,
-    getMyProfile
+    getMyProfile,
 };
