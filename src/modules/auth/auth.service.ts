@@ -11,7 +11,9 @@ const loginUser = async (payload: IloginUser) => {
     const user = await prisma.user.findUniqueOrThrow({
         where: {email}
     })
-
+    if(user.activeStatus === "BLOCKED"){
+                throw new Error("Your account has been blocked. Please contact to support.")
+            }
     const isPasswordMatched = await bcrypt.compare(password, user.password);
     if(!isPasswordMatched){
         throw("Incorrect Password")

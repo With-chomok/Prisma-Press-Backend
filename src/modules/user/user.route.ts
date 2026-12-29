@@ -1,59 +1,47 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { userController } from "./user.controller";
-import jwt from "jsonwebtoken";
-import config from "../../config";
-import { jwtUtils } from "../../utils/jwt";
 import { Role } from "../../../generated/prisma/enums";
-import httpStatus from "http-status";
 const router = Router();
-
-declare global {
-    namespace Express {
-        interface Request {
-        user?: {
-            email: string;
-            name: string;
-            id: string;
-            role: Role
-        }
-    }
-    }
-}
-
+import httpStatus from "http-status";
+import { auth } from "../../middlewares/auth";
 router.post("/register", userController.registerUser);
 
 router.get(
     "/me",
-    (req: Request, res: Response, next: NextFunction) => {
-        const { accessToken } = req.cookies;
-        const verifiedToken = jwtUtils.verifyToken(
-            accessToken,
-            config.jwt_access_secret,
-        );
+    // (req: Request, res: Response, next: NextFunction) => {
+    //     const { accessToken } = req.cookies;
+    //     const verifiedToken = jwtUtils.verifyToken(
+    //         accessToken,
+    //         config.jwt_access_secret,
+    //     );
 
-        if (typeof verifiedToken === "string") {
-            throw new Error(verifiedToken);
-        }
-        const { email, name, id, role } = verifiedToken;
-        // const requireRoles = ["ADMIN", "USER", "AUTHOR"]
-        const requireRoles = [Role.ADMIN, Role.USER, Role.AUTHOR];
-        if(!requireRoles.includes(role)){
-            return res.status(403).json({
-             success: false,
-             statusCode: httpStatus.FORBIDDEN,
-             message:"Forbidden. You don't have permission to access this resource."
-            }) 
-        }
+    //     if (!verifiedToken.success) {
+    //         throw new Error(verifiedToken.error);
+    //     }
+    //     const { email, name, id, role } = verifiedToken.data as JwtPayload;
+    //     // const requireRoles = ["ADMIN", "USER", "AUTHOR"]
+    //     const requireRoles = [Role.ADMIN, Role.USER, Role.AUTHOR];
+    //     if (!requireRoles.includes(role)) {
+    //         return res.status(403).json({
+    //             success: false,
+    //             statusCode: httpStatus.FORBIDDEN,
+    //             message:
+    //                 "Forbidden. You don't have permission to access this resource.",
+    //         });
+    //     }
 
-        req.user = {
-             email,
-             name,
-             id,
-             role
-        }
-        next();
-    },
+    //     req.user = {
+    //         email,
+    //         name,
+    //         id,
+    //         role,
+    //     };
+    //     next();
+    // },
+    auth(Role.ADMIN, Role.AUTHOR, Role.USER),
     userController.getMyProfile,
 );
+
+router.put("/my-profile", auth(Role.ADMIN, Role.AUTHOR, Role.USER), userController.updateMyProfile)
 
 export const userRoutes = router;

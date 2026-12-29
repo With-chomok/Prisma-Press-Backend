@@ -3,8 +3,6 @@ import config from "../../config";
 import bcrypt from "bcryptjs";
 import { RegisterUserPayload } from "./user.interface";
 
-
-
 const registerUserIntoDB = async (payload: RegisterUserPayload) => {
     const {name, email, password, profilePhoto} = payload
     const isUserExist = await prisma.user.findUnique({
@@ -60,7 +58,33 @@ const getMyProfileFromDB = async (userId : string) => {
     return user
 }
 
+const updateMyProfileInDB = async (userId : string, payload : any) => {
+    const {name, email, profilePhoto, bio} = payload
+
+    const updatedUser = await prisma.user.update({
+        where :  {id: userId},
+        data : {
+            name,
+            email,
+            profile: {
+                update :{
+                    profilePhoto,
+                    bio,
+                }
+            }
+        },
+        omit: {
+            password: true
+        },
+        include: {
+            profile: true
+        }
+    })
+
+    return updatedUser
+}
 export const userService = {
     registerUserIntoDB,
-    getMyProfileFromDB
+    getMyProfileFromDB,
+    updateMyProfileInDB
 }
