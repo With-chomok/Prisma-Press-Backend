@@ -4,8 +4,6 @@ import { userService } from "./user.service";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResopnse } from "../../utils/sendResponse";
 
-
-
 const registerUser = catchAsync(async (req: Request, res: Response) => {
     const payload = req.body;
 

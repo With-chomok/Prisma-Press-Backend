@@ -3,6 +3,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { authService } from "./auth.service";
 import { sendResopnse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
+
 const loginUser = catchAsync(async (req: Request, res: Response, next : NextFunction) => {
     const payload = req.body;
 
@@ -33,6 +34,10 @@ const loginUser = catchAsync(async (req: Request, res: Response, next : NextFunc
     })
 })
 
+const refreshToken = catchAsync(async (req: Request, res: Response, next : NextFunction) => {
+
+})
 export const authController = {
     loginUser,
+    refreshToken
     }
